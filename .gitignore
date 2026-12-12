@@ -1,0 +1,7 @@
+project_sign_langf/Python-3.10.10/
+project_sign_langf/Python-3.10.10.tgz
+project_sign_langf/venv/
+project_sign_langf/__pycache__/
+project_sign_langf/captured_text/
+**/__pycache__/
+*.pyc

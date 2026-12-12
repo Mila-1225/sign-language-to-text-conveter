@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SignBridge | Text to Sign Language</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 30%, #5f4bb6, #2e1a6b);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+
+        /* subtle grain texture to match depth */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* header card - clean glass */
+        .header {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(0px);
+            border-radius: 2rem;
+            padding: 2rem 2.2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.25), 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+            text-align: center;
+            border: 1px solid rgba(139, 92, 246, 0.15);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(125deg, #1e1b4b 0%, #3b2b7a 45%, #6d28d9 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.01em;
+            margin-bottom: 0.75rem;
+        }
+
+        .header p {
+            color: #4b5563;
+            font-size: 1rem;
+            font-weight: 450;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* main responsive grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.8rem;
+        }
+
+        @media (min-width: 880px) {
+            .main-grid {
+                grid-template-columns: 1fr 380px;
+            }
+        }
+
+        /* video section card */
+        .video-section {
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 1.8rem;
+            padding: 1.6rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            transition: transform 0.2s ease;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            background: #0b0b1a;
+            aspect-ratio: 16 / 9;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(167, 139, 250, 0.4);
+        }
+
+        .video-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .video-label {
+            position: absolute;
+            top: 14px;
+            left: 16px;
+            background: rgba(30, 27, 75, 0.8);
+            backdrop-filter: blur(8px);
+            color: white;
+            font-weight: 600;
+            font-size: 0.75rem;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            letter-spacing: 0.3px;
+            border: 0.5px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .info-box {
+            background: #f1effd;
+            border-left: 4px solid #8b5cf6;
+            padding: 1.2rem;
+            border-radius: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .info-box h4 {
+            color: #3b2b7a;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .info-box p {
+            color: #2d3a5e;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            font-weight: 450;
+        }
+
+        /* right panel controls */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 1.8rem;
+            padding: 1.8rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #433e6e;
+            margin-bottom: 0.6rem;
+        }
+
+        /* custom svg icon for label */
+        .label-icon {
+            width: 18px;
+            height: 18px;
+            stroke: #6d28d9;
+            stroke-width: 1.7;
+            fill: none;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 1rem;
+            font-size: 0.95rem;
+            font-family: 'Inter', monospace;
+            resize: vertical;
+            transition: all 0.2s;
+            background: #fefefe;
+            min-height: 120px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.9rem;
+            border: none;
+            border-radius: 1.2rem;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: inherit;
+            margin-bottom: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(105deg, #5e3b9e, #7c3aed);
+            color: white;
+            box-shadow: 0 6px 14px rgba(106, 49, 198, 0.25);
+            border: 0.5px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(105deg, #6d28d9, #8b5cf6);
+            box-shadow: 0 12px 22px -8px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f2f8;
+            color: #3b2b7a;
+            border: 1px solid #ddddf0;
+            font-weight: 600;
+        }
+
+        .btn-secondary:hover {
+            background: #e9e6ff;
+            transform: translateY(-2px);
+            border-color: #b79eff;
+        }
+
+        /* gesture list styling */
+        .gesture-list {
+            margin-top: 1.2rem;
+            flex: 1;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .gesture-list-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #433e6e;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #eaeef5;
+            padding-bottom: 0.6rem;
+        }
+
+        .list-icon {
+            width: 18px;
+            height: 18px;
+            stroke: #6d28d9;
+            stroke-width: 1.5;
+            fill: none;
+        }
+
+        .gesture-item {
+            background: #f9fafe;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            margin-bottom: 0.7rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+            border: 1px solid #edf2f7;
+        }
+
+        .gesture-item:hover {
+            background: #f3f0ff;
+            transform: translateX(3px);
+            border-color: #cdbbff;
+        }
+
+        .gesture-name {
+            font-weight: 700;
+            color: #2d2a55;
+            font-size: 0.9rem;
+            letter-spacing: -0.2px;
+        }
+
+        .gesture-samples {
+            background: linear-gradient(135deg, #ede9fe, #e1d9ff);
+            color: #4c3d8f;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .status-message {
+            padding: 0.8rem;
+            border-radius: 1rem;
+            margin: 0.8rem 0 1rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-align: center;
+            display: none;
+        }
+
+        .status-success {
+            background: #dcfce7;
+            color: #15803d;
+            border-left: 3px solid #22c55e;
+        }
+
+        .status-error {
+            background: #ffe4e2;
+            color: #b91c1c;
+            border-left: 3px solid #ef4444;
+        }
+
+        /* custom scrollbar */
+        .gesture-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .gesture-list::-webkit-scrollbar-track {
+            background: #ececf5;
+            border-radius: 10px;
+        }
+        .gesture-list::-webkit-scrollbar-thumb {
+            background: #a78bfa;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            .control-panel, .video-section {
+                padding: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Text to Sign Language</h1>
+        <p>Transform written words into expressive sign gestures — powered by your trained gesture library.</p>
+    </div>
+
+    <div class="main-grid">
+        <!-- left: video feed & info -->
+        <div class="video-section">
+            <div class="video-container">
+                <div class="video-label">Live sign display</div>
+                <img src="/text_video_feed" alt="real-time sign language visualization">
+            </div>
+            <div class="info-box">
+                <h4>How it works</h4>
+                <p>
+                    The system reads your text, splits it into words, and displays matching sign language gestures
+                    from your trained library. Each gesture appears sequentially (~3 sec per word).
+                    If a word isn't available, "No gesture data" is shown.
+                </p>
+            </div>
+        </div>
+
+        <!-- right panel: controls and gesture library -->
+        <div class="control-panel">
+            <div class="input-group">
+                <label>
+                    <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M4 7h16M4 12h16M4 17h10" />
+                        <path d="M18 17L21 14L18 11" />
+                        <path d="M21 14h-7" />
+                    </svg>
+                    Enter text
+                </label>
+                <textarea id="textInput" placeholder="Example: HELLO WORLD HOW ARE YOU"></textarea>
+            </div>
+
+            <button class="btn btn-primary" onclick="convertToSign()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+                Convert to Sign
+            </button>
+
+            <button class="btn btn-secondary" onclick="loadAvailableGestures()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                </svg>
+                Refresh Gesture List
+            </button>
+
+            <div id="statusMessage" class="status-message"></div>
+
+            <div class="gesture-list">
+                <div class="gesture-list-title">
+                    <svg class="list-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <rect x="2" y="3" width="20" height="18" rx="2" ry="2" />
+                        <line x1="8" y1="9" x2="16" y2="9" />
+                        <line x1="8" y1="13" x2="12" y2="13" />
+                    </svg>
+                    Available Gestures
+                </div>
+                <div id="gestureListContainer">
+                    <p style="color: #6c63a0; font-size: 0.85rem; text-align: center; padding: 1rem;">Loading gesture library...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Helper to show status messages
+    function showStatus(message, type) {
+        const statusEl = document.getElementById('statusMessage');
+        statusEl.textContent = message;
+        statusEl.className = `status-message status-${type}`;
+        statusEl.style.display = 'block';
+        setTimeout(() => {
+            statusEl.style.display = 'none';
+        }, 4800);
+    }
+
+    // Convert typed text into sign gestures sequence
+    function convertToSign() {
+        const textInput = document.getElementById('textInput');
+        const text = textInput.value.trim();
+
+        if (!text) {
+            showStatus('Please enter some text before converting', 'error');
+            return;
+        }
+
+        // Call backend endpoint to start gesture sequence
+        fetch('/set_text', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ text: text })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const gestureList = data.gestures ? data.gestures.join(', ') : '';
+                showStatus(`✓ Conversion started · ${data.message || 'Gestures queued'}: ${gestureList}`, 'success');
+            } else {
+                showStatus('✗ ' + (data.message || 'Unable to process text'), 'error');
+            }
+        })
+        .catch(err => {
+            console.error('Conversion error:', err);
+            showStatus('Connection error: could not reach sign conversion service', 'error');
+        });
+    }
+
+    // Fetch and display trained gestures (clean, no emojis)
+    function loadAvailableGestures() {
+        const container = document.getElementById('gestureListContainer');
+        container.innerHTML = '<p style="color: #6c63a0; font-size: 0.85rem; text-align: center;">Refreshing...</p>';
+
+        fetch('/available_gestures')
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                if (!data.gestures || data.gestures.length === 0) {
+                    container.innerHTML = `
+                        <div style="background: #f8f6ff; border-radius: 1rem; padding: 1rem; text-align: center; margin-top: 0.5rem;">
+                            <p style="color: #524b7a; font-size: 0.8rem;">No gestures trained yet.</p>
+                            <p style="color: #7c6ba5; font-size: 0.75rem; margin-top: 5px;">Visit the Train section to add sign gestures.</p>
+                        </div>`;
+                    return;
+                }
+
+                container.innerHTML = '';
+                data.gestures.forEach(gesture => {
+                    const gestureDiv = document.createElement('div');
+                    gestureDiv.className = 'gesture-item';
+                    gestureDiv.innerHTML = `
+                        <span class="gesture-name">${escapeHtml(gesture.name)}</span>
+                        <span class="gesture-samples">${gesture.samples} sample${gesture.samples !== 1 ? 's' : ''}</span>
+                    `;
+                    container.appendChild(gestureDiv);
+                });
+            })
+            .catch(err => {
+                console.error('Failed to load gesture list:', err);
+                container.innerHTML = `<p style="color: #c2410c; background: #fff0ed; padding: 0.8rem; border-radius: 1rem; font-size: 0.8rem; text-align: center;">⚠️ Could not load gestures. Make sure backend is running.</p>`;
+            });
+    }
+
+    // simple escape to avoid XSS
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Load gesture list automatically when page loads
+    window.addEventListener('DOMContentLoaded', () => {
+        loadAvailableGestures();
+        // optional: focus on textarea for better UX
+        document.getElementById('textInput').focus();
+    });
+</script>
+</body>
+</html>

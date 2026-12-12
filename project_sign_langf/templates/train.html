@@ -2,98 +2,520 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Train Gestures</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SignBridge | Train Gestures</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
     <style>
-        body {
-            background-color: black;
-            color: green;
-            font-family: Arial, sans-serif;
+        * {
             margin: 0;
             padding: 0;
+            box-sizing: border-box;
         }
-        .container {
-            width: 80%;
-            margin: auto;
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 30%, #5f4bb6, #2e1a6b);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+
+        /* subtle grain overlay for depth */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .main-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* header card */
+        .header {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(0px);
+            border-radius: 2rem;
+            padding: 1.8rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.25), 0 1px 0 rgba(255, 255, 255, 0.3) inset;
             text-align: center;
+            border: 1px solid rgba(139, 92, 246, 0.2);
         }
-        input, button {
-            margin: 10px;
-            padding: 10px;
-            font-size: 16px;
+
+        .header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(125deg, #1e1b4b 0%, #3b2b7a 45%, #6d28d9 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.01em;
+            margin-bottom: 0.6rem;
+        }
+
+        .header p {
+            color: #4b5563;
+            font-size: 1rem;
+            font-weight: 450;
+            max-width: 560px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* responsive grid */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.8rem;
+        }
+
+        @media (min-width: 768px) {
+            .grid-layout {
+                grid-template-columns: 360px 1fr;
+            }
+        }
+
+        /* control panel card */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 1.8rem;
+            padding: 1.6rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            height: fit-content;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #433e6e;
+            margin-bottom: 0.5rem;
+        }
+
+        .label-icon {
+            width: 16px;
+            height: 16px;
+            stroke: #6d28d9;
+            stroke-width: 1.8;
+            fill: none;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+            font-family: 'Inter', monospace;
+            transition: all 0.2s;
+            background: #fefefe;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+        /* button group */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .btn {
             border: none;
-            border-radius: 5px;
-        }
-        input {
-            width: 50%;
-        }
-        button {
-            background-color: green;
-            color: black;
+            border-radius: 1rem;
+            padding: 0.85rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 700;
             cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: inherit;
         }
-        button:hover {
-            background-color: lime;
+
+        .btn:active {
+            transform: translateY(0);
         }
-        .controls {
-            margin-top: 20px;
+
+        .btn-primary {
+            background: linear-gradient(105deg, #5e3b9e, #7c3aed);
+            color: white;
+            box-shadow: 0 4px 10px rgba(124, 58, 237, 0.2);
         }
-        img {
-            margin-top: 20px;
-            border: 2px solid green;
-            border-radius: 10px;
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(105deg, #6d28d9, #8b5cf6);
+            box-shadow: 0 10px 18px -6px rgba(124, 58, 237, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(105deg, #2b9348, #38a169);
+            color: white;
+            box-shadow: 0 4px 10px rgba(56, 161, 105, 0.2);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(105deg, #2f8552, #3cae6f);
+            box-shadow: 0 10px 18px -6px rgba(56, 161, 105, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(105deg, #dc4c4c, #c53030);
+            color: white;
+            box-shadow: 0 4px 10px rgba(197, 48, 48, 0.2);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(105deg, #cf3e3e, #b91c1c);
+            box-shadow: 0 10px 18px -6px rgba(197, 48, 48, 0.4);
+        }
+
+        /* status indicator */
+        .status-indicator {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 1rem;
+            background: #f8f7fe;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1px solid #eae6ff;
+            transition: all 0.2s;
+        }
+
+        .status-recording {
+            background: #ffe4e2;
+            color: #b91c1c;
+            border-left: 4px solid #ef4444;
+            animation: pulseSoft 1.2s infinite;
+        }
+
+        .status-idle {
+            background: #dcfce7;
+            color: #15803d;
+            border-left: 4px solid #22c55e;
+        }
+
+        .status-ready {
+            background: #e0e7ff;
+            color: #3730a3;
+            border-left: 4px solid #6366f1;
+        }
+
+        @keyframes pulseSoft {
+            0%, 100% { opacity: 1; background: #ffe4e2; }
+            50% { opacity: 0.85; background: #ffd1cf; }
+        }
+
+        /* video panel */
+        .video-panel {
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            background: #0b0b1a;
+            aspect-ratio: 16 / 9;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(167, 139, 250, 0.4);
+        }
+
+        .video-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .video-label {
+            position: absolute;
+            top: 14px;
+            left: 16px;
+            background: rgba(30, 27, 75, 0.8);
+            backdrop-filter: blur(8px);
+            color: white;
+            font-weight: 600;
+            font-size: 0.7rem;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            letter-spacing: 0.3px;
+            border: 0.5px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .instructions {
+            margin-top: 1.5rem;
+            padding: 1.2rem;
+            background: #f3f1fe;
+            border-radius: 1.2rem;
+        }
+
+        .instructions h3 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #3b2b7a;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            letter-spacing: -0.2px;
+        }
+
+        .instructions ol {
+            color: #4a457a;
+            padding-left: 1.2rem;
+            line-height: 1.7;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .instructions li {
+            margin-bottom: 0.4rem;
+        }
+
+        .icon-svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            fill: none;
+            vertical-align: middle;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            .control-panel, .video-panel {
+                padding: 1.2rem;
+            }
         }
     </style>
-    <script>
-        function setGestureName() {
-            const gestureName = document.getElementById('gestureName').value;
-            fetch('/set_gesture_name', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ gesture_name: gestureName })
-            }).then(response => response.json())
-              .then(data => {
-                  if (data.status === "success") {
-                      alert(`Gesture name set to: ${data.gesture_name}`);
-                  } else {
-                      alert(data.message);
-                  }
-              });
-        }
-
-        function startRecording() {
-            fetch('/start_recording', { method: 'POST' });
-        }
-
-        function stopRecording() {
-            fetch('/stop_recording', { method: 'POST' });
-        }
-    </script>
 </head>
 <body>
-    <div class="container">
+<div class="main-container">
+    <div class="header">
         <h1>Train Gestures</h1>
-        <p>Enter a gesture name below and start recording to train the model.</p>
+        <p>Record custom hand gestures to expand your sign language vocabulary</p>
+    </div>
 
-        <!-- Input for Gesture Name -->
-        <div>
-            <input type="text" id="gestureName" placeholder="Enter Gesture Name">
-            <button onclick="setGestureName()">Set Gesture Name</button>
+    <div class="grid-layout">
+        <!-- left control panel -->
+        <div class="control-panel">
+            <div class="input-group">
+                <label>
+                    <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                        <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    Gesture name
+                </label>
+                <input type="text" id="gestureName" placeholder="e.g., Hello, Yes, Thank you">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="setGestureName()">
+                    <svg class="icon-svg" viewBox="0 0 24 24" stroke="white" stroke-width="1.8">
+                        <path d="M20 14.66V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5.34" />
+                        <polygon points="18 2 22 6 12 16 8 16 8 12 18 2" />
+                    </svg>
+                    Set Gesture Name
+                </button>
+                <button class="btn btn-success" onclick="startRecording()">
+                    <svg class="icon-svg" viewBox="0 0 24 24" stroke="white" stroke-width="1.8" fill="none">
+                        <circle cx="12" cy="12" r="10" />
+                        <polygon points="10,8 16,12 10,16" fill="white" stroke="none" />
+                    </svg>
+                    Start Recording
+                </button>
+                <button class="btn btn-danger" onclick="stopRecording()">
+                    <svg class="icon-svg" viewBox="0 0 24 24" stroke="white" stroke-width="1.8" fill="none">
+                        <rect x="6" y="6" width="12" height="12" fill="white" stroke="none" />
+                        <circle cx="12" cy="12" r="10" />
+                    </svg>
+                    Stop Recording
+                </button>
+            </div>
+
+            <div id="statusIndicator" class="status-indicator status-idle">
+                <strong>● Status:</strong> Ready
+            </div>
         </div>
 
-        <!-- Controls for Recording -->
-        <div class="controls">
-            <button onclick="startRecording()">Start Recording</button>
-            <button onclick="stopRecording()">Stop Recording</button>
-        </div>
+        <!-- right video & instructions -->
+        <div class="video-panel">
+            <div class="video-container">
+                <div class="video-label">Live camera feed</div>
+                <img src="/video_feed" alt="Live gesture training feed">
+            </div>
 
-        <!-- Live Feed -->
-        <div>
-            <h3>Live Feed</h3>
-            <img src="/video_feed" alt="Live Feed" width="80%">
+            <div class="instructions">
+                <h3>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b4b9e" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 16v-4M12 8h.01" />
+                    </svg>
+                    How to train a gesture
+                </h3>
+                <ol>
+                    <li>Enter a unique name for your gesture</li>
+                    <li>Click "Set Gesture Name" to confirm</li>
+                    <li>Position your hand clearly in front of the camera</li>
+                    <li>Click "Start Recording" and perform the gesture</li>
+                    <li>Hold the gesture steady for 2–3 seconds</li>
+                    <li>Click "Stop Recording" to save the sample</li>
+                    <li>Repeat multiple times for better recognition accuracy</li>
+                </ol>
+            </div>
         </div>
     </div>
+</div>
+
+<script>
+    let currentGestureSet = false;
+
+    function setGestureName() {
+        const gestureName = document.getElementById('gestureName').value.trim();
+        if (!gestureName) {
+            alert('Please enter a gesture name before setting.');
+            return;
+        }
+
+        fetch('/set_gesture_name', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ gesture_name: gestureName })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === "success") {
+                currentGestureSet = true;
+                updateStatus('ready', `Ready · Gesture: ${data.gesture_name || gestureName}`);
+                alert(`✓ Gesture name set to: ${data.gesture_name || gestureName}`);
+            } else {
+                alert('✗ ' + (data.message || 'Failed to set gesture name'));
+                updateStatus('idle', 'Name not set');
+            }
+        })
+        .catch(err => {
+            alert('Error communicating with server');
+            console.error(err);
+        });
+    }
+
+    function startRecording() {
+        const gestureName = document.getElementById('gestureName').value.trim();
+        if (!gestureName) {
+            alert('Please set a gesture name first (click "Set Gesture Name")');
+            return;
+        }
+        if (!currentGestureSet) {
+            alert('Please confirm gesture name by clicking "Set Gesture Name" before recording');
+            return;
+        }
+
+        fetch('/start_recording', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === "success" || data.status === "recording") {
+                    updateStatus('recording', `Recording: ${gestureName} — perform gesture`);
+                } else {
+                    alert('Could not start recording: ' + (data.message || 'unknown error'));
+                }
+            })
+            .catch(() => {
+                alert('Failed to start recording. Is the backend running?');
+            });
+    }
+
+    function stopRecording() {
+        fetch('/stop_recording', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === "success" || data.status === "stopped") {
+                    updateStatus('idle', `Recording saved · ${data.samples ? data.samples + ' samples' : 'Gesture updated'}`);
+                    alert(`✓ Recording stopped. ${data.message || 'Gesture sample saved.'}`);
+                } else {
+                    updateStatus('idle', 'Recording stopped');
+                    alert('Recording stopped, but server responded with: ' + (data.message || 'OK'));
+                }
+            })
+            .catch(() => {
+                updateStatus('idle', 'Recording stopped (check server)');
+                alert('Recording stopped (backend may be offline)');
+            });
+    }
+
+    function updateStatus(state, customMessage = null) {
+        const indicator = document.getElementById('statusIndicator');
+        const gestureNameElem = document.getElementById('gestureName').value.trim();
+        let baseMsg = '';
+
+        if (state === 'recording') {
+            indicator.className = 'status-indicator status-recording';
+            baseMsg = customMessage || `● RECORDING — capturing "${gestureNameElem || 'gesture'}"`;
+        } else if (state === 'ready') {
+            indicator.className = 'status-indicator status-ready';
+            baseMsg = customMessage || `✓ Ready · "${gestureNameElem || 'no name'}" selected`;
+        } else {
+            indicator.className = 'status-indicator status-idle';
+            baseMsg = customMessage || `● Idle · ready to record`;
+        }
+
+        if (!customMessage && state === 'idle') {
+            indicator.innerHTML = `<strong>● Status:</strong> ${baseMsg}`;
+        } else {
+            indicator.innerHTML = `<strong>● Status:</strong> ${baseMsg}`;
+        }
+    }
+
+    // initial status
+    window.addEventListener('DOMContentLoaded', () => {
+        updateStatus('idle', 'Ready to train gestures');
+        // optional: fetch existing name if needed
+        const savedName = document.getElementById('gestureName').value;
+        if (savedName.trim()) currentGestureSet = true;
+    });
+</script>
 </body>
 </html>

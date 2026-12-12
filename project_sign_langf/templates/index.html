@@ -2,35 +2,405 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gesture Recognition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SignBridge | AI Sign Language Recognition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
     <style>
-        body {
-            background-color: black;
-            color: green;
-            font-family: Arial, sans-serif;
-            text-align: center;
+        * {
             margin: 0;
             padding: 0;
+            box-sizing: border-box;
         }
-        a {
-            color: green;
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 30%, #5f4bb6, #2e1a6b);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+
+        /* Subtle animated grain / noise overlay for depth */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(0px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+            max-width: 1100px;
+            width: 100%;
+            padding: 2.8rem 2.5rem;
+            transition: all 0.2s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* header section */
+        .hero {
+            text-align: center;
+            margin-bottom: 2.8rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(102, 126, 234, 0.12);
+            backdrop-filter: blur(4px);
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            color: #4c3d8f;
+            margin-bottom: 1.2rem;
+            border: 0.5px solid rgba(102, 126, 234, 0.25);
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(125deg, #1e1b4b 0%, #3b2b7a 45%, #5b4b9e 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.01em;
+            margin-bottom: 0.75rem;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #4a5568;
+            max-width: 550px;
+            margin: 0 auto;
+            line-height: 1.5;
+            font-weight: 450;
+        }
+
+        /* refined card grid — modern glassmorphic vibe but solid, matching violet background */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.6rem;
+            margin: 2rem 0 1.2rem;
+        }
+
+        /* cards redesigned: subtle glossy surfaces, violet accents, no emojis */
+        .menu-card {
+            background: #ffffff;
+            border-radius: 1.75rem;
+            padding: 1.8rem 1.2rem 1.6rem 1.2rem;
             text-decoration: none;
-            font-size: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: all 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
         }
-        a:hover {
-            color: lime;
+
+        /* violet glow accent on hover — matching bg gradient */
+        .menu-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(102, 126, 234, 0.08), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+            pointer-events: none;
+        }
+
+        .menu-card:hover::after {
+            opacity: 1;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-8px);
+            border-color: #a78bfa;
+            box-shadow: 0 24px 36px -12px rgba(79, 70, 229, 0.28), 0 0 0 1px rgba(167, 139, 250, 0.2) inset;
+        }
+
+        /* vector / abstract icon replacement (no emojis, pure CSS/svg) */
+        .card-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(125deg, #ede9fe, #f3f0ff);
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.4rem;
+            transition: all 0.25s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.02);
+            border: 0.5px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .menu-card:hover .card-icon {
+            background: linear-gradient(125deg, #e0d9ff, #f1ebff);
+            transform: scale(0.98);
+            border-color: #8b5cf6;
+        }
+
+        /* custom SVG icons inside cards */
+        .card-icon svg {
+            width: 36px;
+            height: 36px;
+            stroke: #4c3f91;
+            stroke-width: 1.5;
+            fill: none;
+            transition: stroke 0.2s;
+        }
+
+        .menu-card:hover .card-icon svg {
+            stroke: #6d28d9;
+        }
+
+        .menu-card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1f1a3e;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.2px;
+        }
+
+        .menu-card-desc {
+            font-size: 0.85rem;
+            color: #5b6e8c;
+            line-height: 1.4;
+            font-weight: 450;
+            max-width: 180px;
+            margin: 0 auto;
+        }
+
+        /* features row — subtle modern styling */
+        .features {
+            margin-top: 3rem;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            padding-top: 1.8rem;
+            border-top: 1px solid #e9eef3;
+        }
+
+        .feature-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafd;
+            padding: 0.5rem 1.25rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #2d3e5f;
+            letter-spacing: -0.2px;
+            backdrop-filter: blur(2px);
+            transition: all 0.2s;
+            border: 0.5px solid #e2e8f0;
+        }
+
+        .feature-check {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            width: 18px;
+            height: 18px;
+            border-radius: 20px;
+            color: white;
+            font-size: 12px;
+            font-weight: 800;
+            margin-right: 4px;
+        }
+
+        /* responsive behavior */
+        @media (max-width: 880px) {
+            .container {
+                padding: 2rem 1.8rem;
+            }
+            .menu-grid {
+                gap: 1.2rem;
+            }
+            .menu-card-title {
+                font-size: 1.2rem;
+            }
+            .card-icon svg {
+                width: 30px;
+                height: 30px;
+            }
+            .card-icon {
+                width: 56px;
+                height: 56px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .menu-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.3rem;
+            }
+            h1 {
+                font-size: 2.1rem;
+            }
+            .container {
+                padding: 1.8rem 1.3rem;
+            }
+            .menu-card-desc {
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .menu-card {
+                flex-direction: row;
+                text-align: left;
+                padding: 1rem 1.4rem;
+                align-items: center;
+                gap: 1rem;
+            }
+            .card-icon {
+                margin-bottom: 0;
+                width: 56px;
+                height: 56px;
+                flex-shrink: 0;
+            }
+            .menu-card-text {
+                text-align: left;
+            }
+            .menu-card-title {
+                font-size: 1.2rem;
+                margin-bottom: 0.2rem;
+            }
+            .menu-card-desc {
+                margin: 0;
+                max-width: 100%;
+            }
+            .features {
+                gap: 0.6rem;
+            }
+            .feature-item {
+                padding: 0.4rem 1rem;
+                font-size: 0.75rem;
+            }
+        }
+
+        /* interactive subtle ripple for cards (optional, just extra elegance) */
+        .menu-card:active {
+            transform: translateY(-2px);
+            transition: transform 0.08s;
+        }
+
+        /* additional glow for current page vibe */
+        @keyframes softPulse {
+            0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.2); }
+            100% { box-shadow: 0 0 0 8px rgba(139, 92, 246, 0); }
         }
         .container {
-            margin-top: 20%;
+            animation: fadeInScale 0.55s ease-out;
+        }
+
+        @keyframes fadeInScale {
+            0% {
+                opacity: 0;
+                transform: scale(0.97) translateY(12px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Gesture Recognition Application</h1>
-        <p><a href="/train">Train Gestures</a></p>
-        <p><a href="/test">Test Gestures</a></p>
+<div class="container">
+    <div class="hero">
+        <h1>Sign Language<br>Recognition System</h1>
+        <p class="subtitle">Bridging communication gaps with deep learning — convert gestures to text and text to visual signs instantly.</p>
     </div>
+
+    <div class="menu-grid">
+        <!-- Text to Sign card: no emojis, only clean vector -->
+        <a href="/text_to_sign" class="menu-card">
+            <div class="card-icon">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7h16M4 12h16M4 17h10" />
+                    <path d="M18 17L21 14L18 11" />
+                    <path d="M21 14h-7" />
+                </svg>
+            </div>
+            <div class="menu-card-text">
+                <div class="menu-card-title">Text to Sign</div>
+                <div class="menu-card-desc">Convert written text into visual sign language gestures</div>
+            </div>
+        </a>
+
+        <!-- Sign to Text card: recognition + save -->
+        <a href="/sign_to_text" class="menu-card">
+            <div class="card-icon">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                    <path d="M9 10l-3 3 3 3" />
+                    <rect x="2" y="3" width="20" height="18" rx="2" ry="2" />
+                </svg>
+            </div>
+            <div class="menu-card-text">
+                <div class="menu-card-title">Sign to Text</div>
+                <div class="menu-card-desc">Capture recognized signs and save as editable text</div>
+            </div>
+        </a>
+
+        <!-- Train Gestures card: record and train -->
+        <a href="/train" class="menu-card">
+            <div class="card-icon">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M18 5l2-2M6 19l-2 2" />
+                </svg>
+            </div>
+            <div class="menu-card-text">
+                <div class="menu-card-title">Train Gestures</div>
+                <div class="menu-card-desc">Record and train new sign language gestures using camera</div>
+            </div>
+        </a>
+
+        <!-- Test Gestures card: realtime recognition -->
+        <a href="/test" class="menu-card">
+            <div class="card-icon">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12L7 12M17 12L22 12M12 2L12 7M12 17L12 22" />
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M6 6L8 8M16 16L18 18M6 18L8 16M16 8L18 6" />
+                    <path d="M20 12a8 8 0 1 0-16 0 8 8 0 0 0 16 0z" />
+                </svg>
+            </div>
+            <div class="menu-card-text">
+                <div class="menu-card-title">Test Gestures</div>
+                <div class="menu-card-desc">Real-time AI gesture recognition and translation</div>
+            </div>
+        </a>
+    </div>
+</div>
 </body>
 </html>
+

@@ -2,31 +2,365 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Test Gestures</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SignBridge | Test Gestures</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
     <style>
-        body {
-            background-color: black;
-            color: green;
-            font-family: Arial, sans-serif;
-            text-align: center;
+        * {
             margin: 0;
             padding: 0;
+            box-sizing: border-box;
         }
-        img {
-            margin-top: 20px;
-            border: 2px solid green;
-            border-radius: 10px;
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 30%, #5f4bb6, #2e1a6b);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+
+        /* subtle grain overlay for depth */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .main-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* header card */
+        .header {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(0px);
+            border-radius: 2rem;
+            padding: 1.8rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.25), 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+            text-align: center;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(125deg, #1e1b4b 0%, #3b2b7a 45%, #6d28d9 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.01em;
+            margin-bottom: 0.6rem;
+        }
+
+        .header p {
+            color: #4b5563;
+            font-size: 1rem;
+            font-weight: 450;
+            max-width: 560px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* video panel card */
+        .video-panel {
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            background: #0b0b1a;
+            aspect-ratio: 16 / 9;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(167, 139, 250, 0.4);
+        }
+
+        .video-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .video-label {
+            position: absolute;
+            top: 14px;
+            left: 16px;
+            background: rgba(30, 27, 75, 0.8);
+            backdrop-filter: blur(8px);
+            color: white;
+            font-weight: 600;
+            font-size: 0.7rem;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            letter-spacing: 0.3px;
+            border: 0.5px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .live-indicator {
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            animation: pulse-red 1.6s infinite;
+            box-shadow: 0 0 4px #ef4444;
+        }
+
+        @keyframes pulse-red {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.9); }
+        }
+
+        /* info cards grid */
+        .info-section {
+            margin-top: 1.8rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .info-section {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .info-card {
+            background: linear-gradient(125deg, #faf8ff, #f3effe);
+            border-radius: 1.2rem;
+            padding: 1.2rem 1rem;
+            text-align: center;
+            transition: all 0.25s ease;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .info-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 22px -12px rgba(79, 70, 229, 0.2);
+            border-color: #b79eff;
+        }
+
+        .info-icon {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 0.6rem;
+            background: #ede9fe;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .info-icon svg {
+            width: 24px;
+            height: 24px;
+            stroke: #5b4b9e;
+            stroke-width: 1.7;
+            fill: none;
+        }
+
+        .info-title {
+            color: #2d2a55;
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .info-desc {
+            color: #6b63a0;
+            font-size: 0.75rem;
+            line-height: 1.4;
+        }
+
+        /* tips section */
+        .tips-section {
+            margin-top: 1.8rem;
+            background: #f7f4ff;
+            border-radius: 1.2rem;
+            padding: 1.4rem 1.6rem;
+            border: 1px solid #e9e2ff;
+        }
+
+        .tips-section h3 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #3b2b7a;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.8rem;
+        }
+
+        @media (min-width: 640px) {
+            .tips-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .tip-item {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .tip-number {
+            background: linear-gradient(135deg, #7c3aed, #a78bfa);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.7rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .tip-text {
+            color: #4a457a;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            font-weight: 500;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #6d28d9;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-top: 1.5rem;
+            padding: 0.6rem 1.2rem;
+            background: #f3effe;
+            border-radius: 2rem;
+            transition: all 0.2s ease;
+            border: 0.5px solid #cdbbff;
+        }
+
+        .back-link:hover {
+            background: #e8e1ff;
+            transform: translateX(-3px);
+        }
+
+        .recognition-badge {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: 500;
+            background: #e9e4fc;
+            display: inline-block;
+            width: auto;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            color: #4c3b8c;
+        }
+
+        .flex-center {
+            display: flex;
+            justify-content: center;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            .video-panel {
+                padding: 1rem;
+            }
+            .tips-section {
+                padding: 1rem;
+            }
         }
     </style>
 </head>
 <body>
-    <h1>Test Gestures</h1>
-    <p>Perform a gesture in front of the camera to test.</p>
-    <div>
-        <h3>Live Feed</h3>
-        <img src="/video_feed" alt="Live Feed">
+<div class="main-container">
+    <div class="header">
+        <h1>Test Gestures</h1>
+        <p>Perform sign language gestures in real-time — AI recognizes and translates them instantly</p>
     </div>
+
+    <div class="video-panel">
+        <div class="video-container">
+            <div class="video-label">
+                <span class="live-indicator"></span>
+                Live recognition feed
+            </div>
+            <img src="/video_feed" alt="Real-time gesture recognition camera feed">
+        </div>
+
+
+
+        <div class="tips-section">
+            <h3>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b4b9e" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 16v-4M12 8h.01" />
+                </svg>
+                Tips for best recognition
+            </h3>
+            <div class="tips-grid">
+                <div class="tip-item"><span class="tip-number">1</span><span class="tip-text">Ensure good lighting on your hand and face</span></div>
+                <div class="tip-item"><span class="tip-number">2</span><span class="tip-text">Keep your hand fully within the camera frame</span></div>
+                <div class="tip-item"><span class="tip-number">3</span><span class="tip-text">Hold gestures steady for 1–2 seconds</span></div>
+                <div class="tip-item"><span class="tip-number">4</span><span class="tip-text">Maintain a consistent distance from camera</span></div>
+                <div class="tip-item"><span class="tip-number">5</span><span class="tip-text">Use clear, distinct hand positions</span></div>
+                <div class="tip-item"><span class="tip-number">6</span><span class="tip-text">Train multiple samples for each gesture</span></div>
+            </div>
+        </div>
+
+        <div class="flex-center">
+            <a href="/" class="back-link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                Back to Home
+            </a>
+        </div>
+
+        <div class="flex-center" style="margin-top: 0.8rem;">
+            <div class="recognition-badge">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2" style="display: inline-block; margin-right: 4px;">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 8v8M8 12h8" />
+                </svg>
+                Live recognition active
+            </div>
+        </div>
+    </div>
+</div>
 </body>
 </html>
-
